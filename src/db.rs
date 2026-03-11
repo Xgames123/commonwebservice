@@ -64,7 +64,7 @@ macro_rules! setup_db {
                 .await
                 .unwrap();
 
-            setup_db!(___private___ migrate, pool, $migration_mode);
+            $crate::setup_db!(___private___ migrate, pool, $migration_mode);
 
             pool
         }
