@@ -70,6 +70,7 @@ pub struct TemplateEngine(Tera);
 impl TemplateEngine {
     pub fn new(path: &str, configure: impl FnOnce(&mut Tera)) -> Self {
         let mut tera = Tera::new(path).expect_display("Failed to load tera");
+        tera.autoescape_on(vec![".html.tera", ".svg.tera"]);
         configure(&mut tera);
         TemplateEngine(tera)
     }
