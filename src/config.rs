@@ -4,6 +4,9 @@ use figment::{
     Figment,
     providers::{Env, Format, Json},
 };
+use serde::Deserialize;
+
+use crate::ExpectDisplay;
 
 pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     match std::env::var(name) {
@@ -24,9 +27,16 @@ pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Deserialize)]
 pub struct ActixConfig {
     pub addr: SocketAddr,
+}
+impl ActixConfig {
+    pub fn load(figment: &Figment) -> Self {
+        figment
+            .extract()
+            .expect_display("Failed to load ActixConfig")
+    }
 }
 
 pub fn load(configure: impl FnOnce(Figment) -> Figment) -> Figment {
