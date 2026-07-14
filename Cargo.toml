@@ -7,7 +7,7 @@ authors=["S.v.E <sibe@starssystems.org>"]
 [dependencies]
 thiserror = { version="2.0.18" }
 actix-web = "4.12.1"
-serde = { version="1.0.228" }
+serde = { version="1.0.228", features=["derive"] }
 figment = { version = "0.10.19", features=["json", "env"] }
 log="0.4.33"
 

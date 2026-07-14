@@ -1,12 +1,10 @@
-use std::{any::type_name, fmt::Display, net::SocketAddr, str::FromStr};
-
+use crate::ExpectDisplay;
 use figment::{
     Figment,
     providers::{Env, Format, Json},
 };
 use serde::Deserialize;
-
-use crate::ExpectDisplay;
+use std::{any::type_name, fmt::Display, net::SocketAddr, str::FromStr};
 
 pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     match std::env::var(name) {
