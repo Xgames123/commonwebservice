@@ -1,25 +1,23 @@
 [package]
 name = "cwebs"
-version.workspace = true
-edition.workspace = true
-authors.workspace = true
+version="1.0.0"
+edition="2024"
+authors=["S.v.E <sibe@starssystems.org>"]
 
 [dependencies]
 thiserror = { version="2.0.18" }
-tracing = "0.1.44"
-serde = { version="1.0.228" }
 actix-web = "4.12.1"
-tera = { version = "1.20.1", optional=true }
-sqlx = { version="0.8.6", features=["runtime-tokio"], optional=true }
-tracing-subscriber = { version="0.3.22" }
-figment = { version = "0.10.19", features=["json"] }
-tracing-actix-web = "0.7.21"
+serde = { version="1.0.228" }
+figment = { version = "0.10.19", features=["json", "env"] }
+log="0.4.33"
 
+sqlx = { version="0.9.0", features=["runtime-tokio"], optional=true }
+tera = { version = "2.0.0", features=["glob_fs"], optional=true }
 actix-web-prom={version="0.10.0", optional=true}
 prometheus = { version = "0.14.0", optional=true }
 once_cell = { version = "1.21.3", optional=true }
 
 [features]
 templating=["dep:tera"]
-db=["dep:sqlx"]
+sqlx_postgres=["dep:sqlx", "sqlx/postgres"]
 metrics=["dep:actix-web-prom", "dep:once_cell", "dep:prometheus"]

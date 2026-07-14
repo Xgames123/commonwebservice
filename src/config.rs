@@ -2,10 +2,8 @@ use std::{any::type_name, fmt::Display, net::SocketAddr, str::FromStr};
 
 use figment::{
     Figment,
-    providers::{Format, Json},
+    providers::{Env, Format, Json},
 };
-use serde::Deserialize;
-use tracing::info;
 
 pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     match std::env::var(name) {
@@ -26,15 +24,27 @@ pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     }
 }
 
-#[derive(Deserialize)]
-pub struct StandardConfig {
-    pub www_dir: String,
+#[derive(Debug)]
+pub struct ActixConfig {
     pub addr: SocketAddr,
 }
 
-pub fn load_default() -> Figment {
-    let config = parse_env_var("CONFIG_FILE").unwrap_or_else(|| "app.json".to_string());
+pub fn load(configure: impl FnOnce(Figment) -> Figment) -> Figment {
+    let config_file = parse_env_var("CONFIG_FILE").unwrap_or_else(|| "app.json".to_string());
+    let config_file = config_file.trim();
+
     let profile = parse_env_var("CONFIG_PROFILE").unwrap_or_else(|| "debug".to_string());
-    info!("Loaded '{}' with profile: {}", config, profile);
-    Figment::from(Json::file(config).nested()).select(profile)
+    let profile = profile.trim();
+
+    // Env vars are dangerous. Only use trusted variables or prefixed
+    let figment = Figment::from(Json::file(config_file).nested())
+        .select(profile)
+        .join(Env::raw().only(&["DATABASE_URL"]))
+        .join(Env::prefixed("CONFIG_"));
+
+    configure(figment)
+}
+
+pub fn load_default() -> Figment {
+    load(|f| f)
 }
