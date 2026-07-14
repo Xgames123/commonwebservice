@@ -3,6 +3,7 @@ use std::ops::Deref;
 use actix_web::body::BoxBody;
 use actix_web::web::Data;
 use actix_web::{Responder, error::ResponseError, web::Html};
+use figment::Figment;
 use log::error;
 use serde::Deserialize;
 pub use tera;
@@ -15,6 +16,13 @@ use crate::ExpectDisplay;
 #[derive(Deserialize)]
 pub struct TemplateEngineConfig {
     pub template_dir: Option<Box<str>>,
+}
+impl TemplateEngineConfig {
+    pub fn load(figment: &Figment) -> Self {
+        figment
+            .extract()
+            .expect_display("Failed to load TemplateEngineConfig")
+    }
 }
 
 pub struct Template {
@@ -51,25 +59,6 @@ impl Responder for Template {
     }
 }
 
-#[macro_export]
-macro_rules! context {
-    (___private___ $ctx:ident, $var:ident:$value:expr) => {
-        $ctx.insert(stringify!($var), $value);
-    };
-
-    (___private___ $ctx:ident, $var:ident) => {
-        $ctx.insert(stringify!($var), &$var);
-    };
-
-    ($($var:ident$(:$value:expr)?),*) => {{
-        let mut ctx = $crate::templating::Context::new();
-        $(
-            context!(___private___ ctx, $var$(:$value)?);
-        )*
-        ctx
-    }};
-}
-
 #[derive(Clone)]
 pub struct TemplateEngine(Tera);
 impl TemplateEngine {
@@ -85,10 +74,9 @@ impl TemplateEngine {
             .unwrap_or_else(|| "templates");
 
         let mut tera = Tera::new();
-        tera.load_from_glob(&format!("{}/**/*.tera", template_dir))
-            .expect_display("Failed to load tera");
-        tera.autoescape_on(vec![".html.tera", ".svg.tera"]);
         configure(&mut tera);
+        tera.load_from_glob(&format!("{}/**/*", template_dir))
+            .expect_display("Failed to load tera");
 
         TemplateEngine::from_tera(tera)
     }

@@ -1,10 +1,11 @@
-use crate::ExpectDisplay;
 use figment::{
     Figment,
     providers::{Env, Format, Json},
 };
-use serde::Deserialize;
-use std::{any::type_name, fmt::Display, net::SocketAddr, str::FromStr};
+use std::{any::type_name, fmt::Display, str::FromStr};
+
+mod actix_config;
+pub use actix_config::*;
 
 pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
     match std::env::var(name) {
@@ -22,18 +23,6 @@ pub fn parse_env_var<E: Display, T: FromStr<Err = E>>(name: &str) -> Option<T> {
         },
         Err(std::env::VarError::NotPresent) => None,
         Err(e) => panic!("Failed to parse env var as string {}: {}", name, e),
-    }
-}
-
-#[derive(Debug, Deserialize)]
-pub struct ActixConfig {
-    pub addr: SocketAddr,
-}
-impl ActixConfig {
-    pub fn load(figment: &Figment) -> Self {
-        figment
-            .extract()
-            .expect_display("Failed to load ActixConfig")
     }
 }
 
