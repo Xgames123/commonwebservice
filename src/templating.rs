@@ -52,7 +52,7 @@ impl Responder for Template {
         match engine.render(self.template, &self.ctx) {
             Ok(html) => Html::new(html).respond_to(req).map_into_boxed_body(),
             Err(e) => {
-                error!("Failed to render template: {:?}", e);
+                error!("Failed to render template: {}", e);
                 TemplateError::Tera(e).error_response()
             }
         }
