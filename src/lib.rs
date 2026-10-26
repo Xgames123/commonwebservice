@@ -12,6 +12,7 @@ pub mod db;
 pub mod lmetrics;
 
 pub mod config;
+pub mod id;
 
 pub trait ExpectDisplay<T> {
     /// Like expect but displays the error message with the Display trait.

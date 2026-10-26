@@ -19,8 +19,10 @@ tera = { version = "2.0.0", features=["glob_fs"], optional=true }
 actix-web-prom={version="0.10.0", optional=true}
 prometheus = { version = "0.14.0", optional=true }
 once_cell = { version = "1.21.3", optional=true }
+uuid = { version = "1.29.0", features=["serde"], optional=true }
 
 [features]
 templating=["dep:tera"]
 sqlx_postgres=["dep:sqlx", "sqlx/postgres"]
 metrics=["dep:actix-web-prom", "dep:once_cell", "dep:prometheus"]
+uuid_id=["dep:uuid"]
